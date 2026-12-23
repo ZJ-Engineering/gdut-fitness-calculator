@@ -1,0 +1,94 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="brand-copy"><text class="brand-name">广东工业大学</text><text class="brand-en">广工体测通 · GDUT FITNESS</text></view>
+      <view class="hero-tag">非官方工具</view>
+    </view>
+    <view class="hero-content">
+      <view class="hero-eyebrow"><view class="eyebrow-line"></view><text>每一步，都算数</text></view>
+      <view class="hero-title">记录你的努力，<text>看见进步。</text></view>
+      <view class="hero-description">输入实测数据，自动计算体测成绩。</view>
+    </view>
+    <view class="hero-orbit orbit-one"></view><view class="hero-orbit orbit-two"></view>
+    <view class="hero-index">01 / FITNESS</view>
+  </view>
+
+  <view class="content">
+    <view class="intro-line"><text class="section-index">01</text><text class="section-title">填写体测数据</text><text class="intro-note">全部填完后自动计算</text></view>
+    <view class="card identity-card">
+      <view class="control-label">你的信息</view>
+      <view class="identity-grid">
+        <view class="identity-block">
+          <view class="small-label">性别</view>
+          <view class="segmented">
+            <button class="segment {{gender === 'male' ? 'segment-active' : ''}}" data-gender="male" bindtap="selectGender" aria-label="男生">男生</button>
+            <button class="segment {{gender === 'female' ? 'segment-active' : ''}}" data-gender="female" bindtap="selectGender" aria-label="女生">女生</button>
+          </view>
+        </view>
+        <view class="identity-block">
+          <view class="small-label">年级</view>
+          <picker mode="selector" range="{{grades}}" value="{{gradeIndex}}" bindchange="onGradeChange">
+            <view class="grade-picker"><text>{{grades[gradeIndex]}}</text><text class="chevron">⌄</text></view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <view class="card measurements">
+      <view class="measure-head"><view><view class="control-label">实测成绩</view><view class="sub-label">按体测记录填写，注意对应单位</view></view><view class="measure-dot">✳</view></view>
+      <view class="field-list">
+        <view class="field-row" wx:for="{{fields}}" wx:key="key">
+          <view class="field-name"><text class="field-label">{{item.label}}</text><text class="field-hint" wx:if="{{item.hint}}">{{item.hint}}</text></view>
+          <view class="input-wrap">
+            <input class="field-input" type="{{item.type || 'digit'}}" value="{{item.value}}" placeholder="{{item.placeholder}}" placeholder-class="input-placeholder" data-key="{{item.key}}" bindinput="onFieldInput" aria-label="{{item.label}}" />
+            <text class="unit">{{item.unit}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="error" wx:if="{{errorMessage}}">{{errorMessage}}</view>
+      <view class="input-footer"><text>填写完整后，下方显示结果</text><button class="clear-button" bindtap="clearAll">清空数据</button></view>
+    </view>
+
+    <view class="result-heading"><view class="intro-line"><text class="section-index">02</text><text class="section-title">你的成绩</text></view><text class="result-heading-note">以学校公布结果为准</text></view>
+
+    <view class="empty-result card" wx:if="{{!result}}">
+      <view class="empty-icon"><view class="empty-bar bar-one"></view><view class="empty-bar bar-two"></view><view class="empty-bar bar-three"></view></view>
+      <view class="empty-title">成绩正在等你解锁</view>
+      <view class="empty-text">填完上方所有项目后，结果会自动显示在这里。</view>
+    </view>
+
+    <view wx:else class="result-card {{result.level === '优秀' ? 'result-excellent' : (result.level === '不及格' ? 'result-failing' : '')}}">
+      <view class="celebration" wx:if="{{result.level === '优秀'}}" aria-hidden="true"><text class="spark spark-a">✦</text><text class="spark spark-b">✳</text><text class="spark spark-c">✦</text><view class="confetti confetti-a"></view><view class="confetti confetti-b"></view><view class="confetti confetti-c"></view><view class="confetti confetti-d"></view></view>
+      <view class="encouragement" wx:if="{{result.level === '不及格'}}" aria-hidden="true"><view class="heart-halo"></view><text class="heart-symbol">♥</text><text class="rise-arrow">↗</text></view>
+      <view class="result-top"><text class="result-overline">TOTAL SCORE / 综合得分</text><text class="level-badge">{{result.level}}</text></view>
+      <view class="score-line"><text class="total-score">{{result.total}}</text><text class="score-unit">分</text></view>
+      <view class="result-message" wx:if="{{result.level === '优秀'}}">太棒了，你的坚持闪闪发光！</view>
+      <view class="result-message" wx:elif="{{result.level === '不及格'}}">别灰心，循序渐进，每一次练习都有意义。</view>
+      <view class="result-message" wx:else>每一份努力，都值得被看见。</view>
+      <view class="result-breakdown"><view class="breakdown-item"><text class="breakdown-label">标准分</text><text class="breakdown-number">{{result.standardTotal}}</text></view><view class="breakdown-divider"></view><view class="breakdown-item"><text class="breakdown-label">附加分</text><text class="breakdown-number">+{{result.bonusTotal}}</text></view><view class="breakdown-divider"></view><view class="breakdown-item"><text class="breakdown-label">BMI</text><text class="breakdown-number">{{result.bmi}}</text></view></view>
+      <view class="detail-title">单项明细 <text>ITEM DETAILS</text></view>
+      <view class="detail-list">
+        <view class="detail-row" wx:for="{{result.items}}" wx:key="key">
+          <view class="detail-name"><text>{{item.label}}</text><text class="detail-value">{{item.value}}</text></view>
+          <view class="detail-score"><text>{{item.score}} 分</text><text class="detail-bonus" wx:if="{{item.bonus > 0}}"> +{{item.bonus}} 附加分</text><text class="detail-weight">加权 {{item.weighted}} 分</text></view>
+        </view>
+      </view>
+      <view class="result-footnote">计算结果仅供参考，不代表学校官方成绩。成绩等级和评优资格以学校当年规定为准。</view>
+    </view>
+
+    <view class="note-card"><view class="note-mark">i</view><view><view class="note-title">关于评优评奖</view><view class="note-text">学校现行办法规定，2023—2024 学年及以后学年参评的体测成绩须达到 80 分及以上；免测学生仍可参评。满足体测条件不等于一定获奖，具体以学校及学院当年规定为准。</view></view></view>
+
+    <view class="references">
+      <view class="reference-header"><text class="section-index">03</text><text class="reference-title">评分依据与说明</text></view>
+      <view class="reference-intro">适用于普通全日制本科生的体测成绩估算。免测、缓测等特殊情况请以学校通知为准。本工具为非官方工具。计算时 BMI 四舍五入至一位小数后判档，其他项目落在两档之间时按较低得分档计算；学校是否使用相同处理方式尚未核实，临界成绩以学校结果为准。点击下方条目复制链接，可粘贴至浏览器查看。</view>
+      <view class="ref-row" data-url="https://www.moe.gov.cn/s78/A17/twys_left/moe_938/moe_792/s3273/201407/t20140708_171692.html" bindtap="copyReference"><text>教育部｜国家学生体质健康标准（2014年修订）</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="ref-row" data-url="https://tyb.gdut.edu.cn/info/1115/3607.htm" bindtap="copyReference"><text>广工体育学院｜2026 年体测通知</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="ref-row" data-url="https://jyxq.gdut.edu.cn/info/1065/6252.htm" bindtap="copyReference"><text>广工揭阳校区｜2026 年秋季体测通知</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="ref-row" data-url="https://tyb.gdut.edu.cn/info/1114/1811.htm" bindtap="copyReference"><text>广工体育学院｜国家标准节选及评分表</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="ref-row" data-url="https://xsc.gdut.edu.cn/info/1039/5360.htm" bindtap="copyReference"><text>广工学生工作处｜本科生综合素质测评办法</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="ref-row" data-url="https://xsc.gdut.edu.cn/info/1034/6193.htm" bindtap="copyReference"><text>广工学生工作处｜2025—2026 学年评奖通知</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="ref-row" data-url="https://fdty.fudan.edu.cn/b0/31/c29222a307249/page.htm" bindtap="copyReference"><text>复旦大学体育教学部｜大学生附加分表</text><text class="ref-action">复制链接 ↗</text></view>
+      <view class="footer-line"><text>为广工人的每一次进步加油</text><text>GDUT · 体测</text></view>
+    </view>
+  </view>
+</view>
